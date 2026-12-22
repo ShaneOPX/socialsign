@@ -2,7 +2,7 @@
 
 Clock, weather and TikTok follower sign for one 64x64 HUB75 panel, with an optional Bitcoin lottery miner. One sketch builds for two boards: an ESP-32D with a SeenGreat RGB Matrix adapter, or the SeenGreat RGB Matrix HUB75 S3 board (ESP32-S3 with a speaker and two microphones).
 
-Status: firmware 20261221e compiles for both boards but has not yet run on hardware. The relay is tested only against a simulated TikTok and is not deployed. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
+Status: firmware 20261221e compiles for both boards but has not yet run on hardware. The relay is hosted at https://signhq.app (TikTok sandbox mode), but a real TikTok login on a sign has not been confirmed yet; it was tested against a simulated TikTok. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
 
 ![Screens](docs/SocialSign_screens_20261221c.png)
 
@@ -15,6 +15,11 @@ Status: firmware 20261221e compiles for both boards but has not yet run on hardw
 | `firmware/` | Arduino sketch, compiled binaries (a regular and an `_S3` set for each release) and the PC tests for the miner and sound code |
 | `relay/` | Vercel functions that hold the TikTok app secret and return the follower count |
 | `docs/` | Screen previews |
+
+## SignHQ app and relay
+[SignHQ](https://apps.apple.com/us/app/signhq/id6850167449) is a free iPhone app for managing open source LED signs, and [signhq.app](https://signhq.app) hosts this sign's TikTok relay. On the sign's Settings page, set the Relay address to `https://signhq.app` so it calls `/api/connect` and `/api/followers` there.
+
+The app can already find signs on your Wi-Fi, put a new sign on Wi-Fi, change settings and update firmware for [FlyoverWall](https://github.com/ShaneOPX/flyover-wall). Support for SocialSign settings in the app is planned and is not available yet. Until then, change this sign's settings in its web page.
 
 ## Build
 
