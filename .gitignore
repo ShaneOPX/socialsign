@@ -4,3 +4,5 @@ node_modules/
 .DS_Store
 SocialSign_Setup_*
 firmware/miner-test/test
+firmware/audio-test/test_audio
+firmware/audio-test/speech_test
