@@ -2,7 +2,7 @@
 
 Clock, weather and TikTok follower sign for one 64x64 HUB75 panel, with an optional Bitcoin lottery miner. One sketch builds for two boards: an ESP-32D with a SeenGreat RGB Matrix adapter, or the SeenGreat RGB Matrix HUB75 S3 board (ESP32-S3 with a speaker and two microphones).
 
-Status: firmware 20261223d compiles for both boards but has not yet run on hardware. The relay is hosted at https://signhq.app (TikTok sandbox mode), but a real TikTok login on a sign has not been confirmed yet; it was tested against a simulated TikTok. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
+Status: firmware 20261223e compiles for both boards but has not yet run on hardware. The relay is hosted at https://signhq.app (TikTok sandbox mode), but a real TikTok login on a sign has not been confirmed yet; it was tested against a simulated TikTok. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
 
 ![Screens](docs/SocialSign_screens_20261221c.png)
 
