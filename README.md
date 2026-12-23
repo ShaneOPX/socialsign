@@ -2,13 +2,15 @@
 
 Clock, weather and TikTok follower sign for one 64x64 HUB75 panel, with an optional Bitcoin lottery miner. One sketch builds for two boards: an ESP-32D with a SeenGreat RGB Matrix adapter, or the SeenGreat RGB Matrix HUB75 S3 board (ESP32-S3 with a speaker and two microphones).
 
-Status: firmware 20261221e compiles for both boards but has not yet run on hardware. The relay is hosted at https://signhq.app (TikTok sandbox mode), but a real TikTok login on a sign has not been confirmed yet; it was tested against a simulated TikTok. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
+Status: firmware 20261223a compiles for both boards but has not yet run on hardware. The relay is hosted at https://signhq.app (TikTok sandbox mode), but a real TikTok login on a sign has not been confirmed yet; it was tested against a simulated TikTok. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
 
 ![Screens](docs/SocialSign_screens_20261221c.png)
 
 ![Miner screens](docs/SocialSign_screens_20261221d.png)
 
 ![Sound screens](docs/SocialSign_screens_20261221e.png)
+
+![New screens: splash, AM/PM, mining row, volume, analog clock](docs/SocialSign_screens_20261223a.png)
 
 | Folder | What is in it |
 | --- | --- |
@@ -23,16 +25,16 @@ The app can already find signs on your Wi-Fi, put a new sign on Wi-Fi, change se
 
 ## Build
 
-Open `firmware/SocialSign_20261221e/SocialSign_20261221e.ino` (the folder name must match the sketch name). Arduino ESP32 core 3.3.0. Libraries: ESP32 HUB75 LED MATRIX PANEL DMA Display, Adafruit GFX, ArduinoJson 7. The sketch checks the chip at build time, so the board you pick decides the build:
+Open `firmware/SocialSign_20261223a/SocialSign_20261223a.ino` (the folder name must match the sketch name). Arduino ESP32 core 3.3.0. Libraries: ESP32 HUB75 LED MATRIX PANEL DMA Display, Adafruit GFX, ArduinoJson 7. The sketch checks the chip at build time, so the board you pick decides the build:
 
 | Board | Arduino settings |
 | --- | --- |
 | ESP-32D with a SeenGreat adapter | Board "ESP32 Dev Module", Partition Scheme "Minimal SPIFFS (1.9MB APP with OTA)" |
-| SeenGreat RGB Matrix HUB75 S3 | Board "ESP32S3 Dev Module", Flash Size 16MB, Partition Scheme "16M Flash (3MB APP/9.9MB FATFS)", USB CDC On Boot Enabled, PSRAM Disabled |
+| SeenGreat RGB Matrix HUB75 S3 | Board "ESP32S3 Dev Module", Flash Size 16MB, USB CDC On Boot Enabled, PSRAM "OPI PSRAM" (needed for voice and MP3), Partition Scheme "16M Flash (3MB APP/7MB FATFS/2.9MB model)" (`esp_sr_16`) |
 
 ## Flash
 
-First time, with USB: the `.ino.merged.bin` for your board at address 0x0 (`SocialSign_20261221e.ino.merged.bin` for the ESP-32D, `SocialSign_20261221e_S3.ino.merged.bin` for the S3 board). Later: upload the matching `.ino.bin` on the sign's Update page. Do not mix the two boards' files.
+First time, with USB: the `.ino.merged.bin` for your board at address 0x0 (`SocialSign_20261223a.ino.merged.bin` for the ESP-32D, `SocialSign_20261223a_S3.ino.merged.bin` for the S3 board). Later: upload the matching `.ino.bin` on the sign's Update page. Do not mix the two boards' files.
 
 ## Sound (S3 board only)
 
@@ -43,7 +45,24 @@ The S3 build drives the board's ES8311 speaker codec and ES7210 microphone ADC o
 - Status page: codec detection, a test chime button, and a live microphone level to tune the clap and loudness settings.
 - If the speaker is silent, Settings has a swap for the speaker and microphone data pins, in case the wiki's pin names are the other way round.
 - Limits: the clap detector is tuned on synthetic sound only. `firmware/audio-test/speech_test.cpp` shows that fast, loud, syllable-like noise can false-trigger it at sensitivity 7 or higher, so the default is 4.
-- Not included: voice commands and wake words.
+
+## Alarms, SD clips, keys, clock chip (S3 board)
+
+- Four alarms, each with a time, days of the week and a sound. Put WAV (16-bit PCM) or MP3 files in a folder named `alarms` on a FAT32 microSD card. Each alarm can pick a clip or use a random one. The clip loops until you stop it; with no card or clip it beeps. Playback is 16 kHz mono, so the treble above 8 kHz is cut.
+- The alarm rises from quiet to its volume over a set time, snoozes (default 9 minutes) and stops by itself after a set time. Keys on the board: while it rings, a short press snoozes and holding a key about 2 seconds stops it. Otherwise K1 is volume down (hold = mute), K2 volume up, K3 screen on/off. A volume change shows a volume screen and beeps.
+- A PCF85063 clock chip keeps the time through a power cut or a Wi-Fi outage. The sign sets it from the internet time once an hour.
+- The decoder is minimp3 (CC0, public domain), embedded in the sketch. `firmware/clip-test` is a PC test of the decoder, the resampler and the alarm schedule.
+- Not verified on the board: the key chip address and which key is which, the clock chip and codec addresses, SD speed.
+
+## Voice commands (S3 board, offline)
+
+Settings, Microphones: choose Voice commands. Say "Computer", then one of: stop alarm, snooze, volume up, volume down, mute, unmute, show time, show followers, show weather, display off, display on. A green border shows it is listening and a beep confirms a command. Voice uses the microphones, so the sound screen and double clap are off while it is on.
+
+It uses Espressif's ESP-SR (the Arduino core's ESP_SR library). The core ships only the wake word "Hi ESP" and its library hard-codes that name in a filter, so `firmware/voice/srmodels_computer.bin` is a repacked model file with Espressif's "Computer" wake-word model under a name the filter accepts (see `firmware/voice/pack_srmodels.py`). The `_S3.ino.merged.bin` already includes it at 0xD10000. If you build from the Arduino IDE instead, flash that file to the `model` partition once. Voice needs the OPI PSRAM and the `esp_sr_16` partition scheme. This renaming trick and the wake word have not been tried on a board.
+
+## SignHQ app
+
+The sign answers `/api/info`, `/api/schema`, `/api/clips`, `/settings/export` and `/settings/import` (HTTP Basic login admin / your web password), so the SignHQ app can change every setting. Alarm clips are chosen from a list read off the SD card.
 
 The register sequences are a reduced port of the ES8311 and ES7210 drivers in [arduino-audio-driver](https://github.com/pschatzmann/arduino-audio-driver) (GPL-3.0), which carry Espressif's MIT-licensed code. Test the sound code on a PC:
 

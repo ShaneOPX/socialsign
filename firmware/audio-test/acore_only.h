@@ -73,6 +73,9 @@ struct Note { uint16_t hz, ms; };
 static const Note CH_FOLLOW[] = {{784, 100}, {988, 100}, {1319, 100}, {1568, 280}};   // new follower: rising G B E G
 static const Note CH_HOUR[]   = {{1047, 160}, {784, 320}};                              // top of the hour: ding-dong
 static const Note CH_TEST[]   = {{880, 150}, {1175, 260}};
+static const Note CH_BEEP[]   = {{1000, 80}};                                           // volume feedback
+static const Note CH_ACK[]    = {{1319, 70}, {1760, 110}};                              // a voice command was understood
+static const Note CH_ALARM[]  = {{1568, 130}, {0, 70}, {1568, 130}, {0, 70}, {1568, 130}, {0, 70}, {1568, 260}};   // fallback when there is no clip
 
 // Plays a list of notes as a soft bell tone: call fill() for each block of stereo frames
 struct Player {
