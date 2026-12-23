@@ -25,7 +25,7 @@ The app can already find signs on your Wi-Fi, put a new sign on Wi-Fi, change se
 
 ## Build
 
-Open `firmware/SocialSign_20261223c/SocialSign_20261223c.ino` (the folder name must match the sketch name). Arduino ESP32 core 3.3.0. Libraries: ESP32 HUB75 LED MATRIX PANEL DMA Display, Adafruit GFX, ArduinoJson 7. The sketch checks the chip at build time, so the board you pick decides the build:
+Open `firmware/SocialSign_20261223e/SocialSign_20261223e.ino` (the folder name must match the sketch name). Arduino ESP32 core 3.3.0. Libraries: ESP32 HUB75 LED MATRIX PANEL DMA Display, Adafruit GFX, ArduinoJson 7. The sketch checks the chip at build time, so the board you pick decides the build:
 
 | Board | Arduino settings |
 | --- | --- |
@@ -34,7 +34,7 @@ Open `firmware/SocialSign_20261223c/SocialSign_20261223c.ino` (the folder name m
 
 ## Flash
 
-First time, with USB: the `.ino.merged.bin` for your board at address 0x0 (`SocialSign_20261223c.ino.merged.bin` for the ESP-32D, `SocialSign_20261223c_S3.ino.merged.bin` for the S3 board). Later: upload the matching `.ino.bin` on the sign's Update page. Do not mix the two boards' files.
+First time, with USB: the `.ino.merged.bin` for your board at address 0x0 (`SocialSign_20261223e.ino.merged.bin` for the ESP-32D, `SocialSign_20261223e_S3.ino.merged.bin` for the S3 board). Later: upload the matching `.ino.bin` on the sign's Update page. Do not mix the two boards' files.
 
 ## Sound (S3 board only)
 
@@ -94,6 +94,8 @@ Test the core on a PC (needs g++, Python 3 and the ArduinoJson source folder):
 It checks SHA-256, a real Bitcoin block header, and a full pool session in which every share the sign finds is re-validated by independent Python.
 
 ## Older builds
+
+`archive/h` holds builds 20261223c and 20261223d (before the 20261223e side-key order fix, time font, hourly random color, color fades and colon blink): their bins, plus each build's source in its own folder.
 
 `archive/g` is build 20261223b (before SignHQ Remote, the silence-all-alarms switch and the alarm stop and snooze commands).
 
