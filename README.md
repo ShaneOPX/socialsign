@@ -2,7 +2,7 @@
 
 Clock, weather and TikTok follower sign for one 64x64 HUB75 panel, with an optional Bitcoin lottery miner. One sketch builds for two boards: an ESP-32D with a SeenGreat RGB Matrix adapter, or the SeenGreat RGB Matrix HUB75 S3 board (ESP32-S3 with a speaker and two microphones).
 
-Status: firmware 20261223a compiles for both boards but has not yet run on hardware. The relay is hosted at https://signhq.app (TikTok sandbox mode), but a real TikTok login on a sign has not been confirmed yet; it was tested against a simulated TikTok. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
+Status: firmware 20261223b compiles for both boards but has not yet run on hardware. The relay is hosted at https://signhq.app (TikTok sandbox mode), but a real TikTok login on a sign has not been confirmed yet; it was tested against a simulated TikTok. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
 
 ![Screens](docs/SocialSign_screens_20261221c.png)
 
@@ -10,7 +10,7 @@ Status: firmware 20261223a compiles for both boards but has not yet run on hardw
 
 ![Sound screens](docs/SocialSign_screens_20261221e.png)
 
-![New screens: splash, AM/PM, mining row, volume, analog clock](docs/SocialSign_screens_20261223a.png)
+![New screens: splash, AM/PM, mining row, volume, analog clock](docs/SocialSign_screens_20261223b.png)
 
 | Folder | What is in it |
 | --- | --- |
@@ -25,7 +25,7 @@ The app can already find signs on your Wi-Fi, put a new sign on Wi-Fi, change se
 
 ## Build
 
-Open `firmware/SocialSign_20261223a/SocialSign_20261223a.ino` (the folder name must match the sketch name). Arduino ESP32 core 3.3.0. Libraries: ESP32 HUB75 LED MATRIX PANEL DMA Display, Adafruit GFX, ArduinoJson 7. The sketch checks the chip at build time, so the board you pick decides the build:
+Open `firmware/SocialSign_20261223b/SocialSign_20261223b.ino` (the folder name must match the sketch name). Arduino ESP32 core 3.3.0. Libraries: ESP32 HUB75 LED MATRIX PANEL DMA Display, Adafruit GFX, ArduinoJson 7. The sketch checks the chip at build time, so the board you pick decides the build:
 
 | Board | Arduino settings |
 | --- | --- |
@@ -34,7 +34,7 @@ Open `firmware/SocialSign_20261223a/SocialSign_20261223a.ino` (the folder name m
 
 ## Flash
 
-First time, with USB: the `.ino.merged.bin` for your board at address 0x0 (`SocialSign_20261223a.ino.merged.bin` for the ESP-32D, `SocialSign_20261223a_S3.ino.merged.bin` for the S3 board). Later: upload the matching `.ino.bin` on the sign's Update page. Do not mix the two boards' files.
+First time, with USB: the `.ino.merged.bin` for your board at address 0x0 (`SocialSign_20261223b.ino.merged.bin` for the ESP-32D, `SocialSign_20261223b_S3.ino.merged.bin` for the S3 board). Later: upload the matching `.ino.bin` on the sign's Update page. Do not mix the two boards' files.
 
 ## Sound (S3 board only)
 
@@ -56,7 +56,7 @@ The S3 build drives the board's ES8311 speaker codec and ES7210 microphone ADC o
 
 ## Voice commands (S3 board, offline)
 
-Settings, Microphones: choose Voice commands. Say "Computer", then one of: stop alarm, snooze, volume up, volume down, mute, unmute, show time, show followers, show weather, display off, display on. A green border shows it is listening and a beep confirms a command. Voice uses the microphones, so the sound screen and double clap are off while it is on.
+Settings, Sound and voice, Microphones: choose Voice commands. Say "Computer", then one of: stop alarm, snooze, volume up, volume down, mute, unmute, show time, show followers, show weather, display off, display on. A green border shows it is listening and a beep confirms a command. Voice uses the microphones, so the sound screen and double clap are off while it is on.
 
 It uses Espressif's ESP-SR (the Arduino core's ESP_SR library). The core ships only the wake word "Hi ESP" and its library hard-codes that name in a filter, so `firmware/voice/srmodels_computer.bin` is a repacked model file with Espressif's "Computer" wake-word model under a name the filter accepts (see `firmware/voice/pack_srmodels.py`). The `_S3.ino.merged.bin` already includes it at 0xD10000. If you build from the Arduino IDE instead, flash that file to the `model` partition once. Voice needs the OPI PSRAM and the `esp_sr_16` partition scheme. This renaming trick and the wake word have not been tried on a board.
 
@@ -94,5 +94,7 @@ Test the core on a PC (needs g++, Python 3 and the ArduinoJson source folder):
 It checks SHA-256, a real Bitcoin block header, and a full pool session in which every share the sign finds is re-validated by independent Python.
 
 ## Older builds
+
+`archive/f` is build 20261223a (before the AM/PM, Bitcoin and TikTok colors, the TikTok on/off switch and the sectioned Settings pages).
 
 `archive/a` and `archive/b` are the earlier builds with iPhone message alerts, since removed. `archive/c` is the build before the miner was added. `archive/d` is the build before the S3 board and sound were added. `tools/` holds the script that generated the screen previews; their file paths point at the original workspace.
