@@ -2,7 +2,7 @@
 
 Clock, weather and TikTok follower sign for one 64x64 HUB75 panel, with an optional Bitcoin lottery miner. One sketch builds for two boards: an ESP-32D with a SeenGreat RGB Matrix adapter, or the SeenGreat RGB Matrix HUB75 S3 board (ESP32-S3 with a speaker and two microphones).
 
-Status: firmware 20261223b compiles for both boards but has not yet run on hardware. The relay is hosted at https://signhq.app (TikTok sandbox mode), but a real TikTok login on a sign has not been confirmed yet; it was tested against a simulated TikTok. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
+Status: firmware 20261223c compiles for both boards but has not yet run on hardware. The relay is hosted at https://signhq.app (TikTok sandbox mode), but a real TikTok login on a sign has not been confirmed yet; it was tested against a simulated TikTok. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
 
 ![Screens](docs/SocialSign_screens_20261221c.png)
 
@@ -62,7 +62,7 @@ It uses Espressif's ESP-SR (the Arduino core's ESP_SR library). The core ships o
 
 ## SignHQ app
 
-The sign answers `/api/info`, `/api/schema`, `/api/clips`, `/settings/export` and `/settings/import` (HTTP Basic login admin / your web password), so the SignHQ app can change every setting. Alarm clips are chosen from a list read off the SD card.
+The sign answers `/api/info`, `/api/schema`, `/api/clips`, `/settings/export` and `/settings/import` (HTTP Basic login admin / your web password), so the SignHQ app can change every setting. Alarm clips are chosen from a list read off the SD card. With SignHQ Remote (optional, a subscription in the app) the sign can also be changed away from home: it checks in with signhq.app, and everything is end-to-end encrypted with a secret only your phone and the sign know. It is off until the app pairs with the sign on your home Wi-Fi. The app can silence all alarms, stop or snooze a ringing alarm, and show a message on the panel.
 
 The register sequences are a reduced port of the ES8311 and ES7210 drivers in [arduino-audio-driver](https://github.com/pschatzmann/arduino-audio-driver) (GPL-3.0), which carry Espressif's MIT-licensed code. Test the sound code on a PC:
 
