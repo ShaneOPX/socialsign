@@ -2,7 +2,7 @@
 
 Clock, weather and TikTok follower sign for one 64x64 HUB75 panel, with an optional Bitcoin lottery miner. One sketch builds for two boards: an ESP-32D with a SeenGreat RGB Matrix adapter, or the SeenGreat RGB Matrix HUB75 S3 board (ESP32-S3 with a speaker and two microphones).
 
-Status: firmware 20261223k compiles for both boards but has not yet run on hardware. TikTok and Instagram are read straight from the sign with the user's own developer app or token; neither has been tried against the live service from a sign yet. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
+Status: firmware 20261223l compiles for both boards but has not yet run on hardware. TikTok and Instagram are read straight from the sign with the user's own developer app or token; neither has been tried against the live service from a sign yet. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
 
 ![Screens](docs/SocialSign_screens_20261221c.png)
 
@@ -26,7 +26,7 @@ The app can already find signs on your Wi-Fi, put a new sign on Wi-Fi, change se
 
 ## Build
 
-Open `firmware/SocialSign_20261223k/SocialSign_20261223k.ino` (the folder name must match the sketch name). Arduino ESP32 core 3.3.0. Libraries: ESP32 HUB75 LED MATRIX PANEL DMA Display, Adafruit GFX, ArduinoJson 7. The sketch checks the chip at build time, so the board you pick decides the build:
+Open `firmware/SocialSign_20261223l/SocialSign_20261223l.ino` (the folder name must match the sketch name). Arduino ESP32 core 3.3.0. Libraries: ESP32 HUB75 LED MATRIX PANEL DMA Display, Adafruit GFX, ArduinoJson 7. The sketch checks the chip at build time, so the board you pick decides the build:
 
 | Board | Arduino settings |
 | --- | --- |
@@ -35,7 +35,7 @@ Open `firmware/SocialSign_20261223k/SocialSign_20261223k.ino` (the folder name m
 
 ## Flash
 
-First time, with USB: the `.ino.merged.bin` for your board at address 0x0 (`SocialSign_20261223k.ino.merged.bin` for the ESP-32D, `SocialSign_20261223k_S3.ino.merged.bin` for the S3 board). Later: upload the matching `.ino.bin` on the sign's Update page. Do not mix the two boards' files.
+First time, with USB: the `.ino.merged.bin` for your board at address 0x0 (`SocialSign_20261223l.ino.merged.bin` for the ESP-32D, `SocialSign_20261223l_S3.ino.merged.bin` for the S3 board). Later: upload the matching `.ino.bin` on the sign's Update page. Do not mix the two boards' files.
 
 ## Sound (S3 board only)
 
@@ -124,11 +124,11 @@ It checks SHA-256, a real Bitcoin block header, and a full pool session in which
 
 ## Build 20261223i: Instagram and per-event sounds
 
-- **Instagram (optional):** follower count and new-message alerts. Since build 20261223k the sign asks Instagram directly with a token from your own Meta app (see below). Message alerts show who it is from, never the text. Not tested against the live Instagram service yet.
+- **Instagram (optional):** follower count and new-message alerts. Since build 20261223l the sign asks Instagram directly with a token from your own Meta app (see below). Message alerts show who it is from, never the text. Not tested against the live Instagram service yet.
 - Instagram has its own screen colors, a carousel slot, and clap actions ("show the Instagram follower screen", "show the latest Instagram message alert").
 - **Sounds per event:** TikTok follower, hourly, Instagram follower and Instagram message each get their own built-in sound (10 to choose from) or an SD card file.
 
-## Build 20261223k: eight more socials, read straight from the sign
+## Build 20261223l: eight more socials, read straight from the sign
 
 No relay and none of my keys are involved: the sign asks each service itself, about every 10 minutes, using the user's own account name or their own free developer key.
 
@@ -161,3 +161,11 @@ The relay is gone. The sign now asks TikTok and Instagram itself, with your own 
 **Instagram** (Business or Creator account, your own Meta app with Instagram API setup and Instagram login): add your account to the app's roles, use Generate token in the app's API setup, and paste the token under Settings, Instagram. The sign renews it weekly. If it ever expires, the status line says so and you paste a new one.
 
 Not verified on hardware or against the live services. Date-time parsing was tested on a PC; the request and reply handling follows each service's documentation.
+
+## Build 20261223l: easier social setup
+
+- **Settings, Social accounts:** one page listing every service with its state (Off, Needs setup, Working, or the reason it is not working), the last count, a link to its settings and a **Check now** button that tests it straight away instead of waiting for the 10-minute cycle.
+- **Numbered setup steps** on the TikTok and Instagram pages (open while nothing is saved yet), a "Save and check now" button on the TikTok, Instagram and each other-social section, and anchors from the overview straight to each service.
+- **Plainer errors:** for example "the code was already used or has expired", "the client key or secret does not match your TikTok app", "the redirect URL does not match", and an Instagram token that has expired or lacks a permission.
+- **Help in the SignHQ app:** the sign's settings description now carries a short hint and a help-page link for each key field. The app shows them under the field.
+- Not run on hardware; both boards compile.
