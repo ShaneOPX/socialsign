@@ -2,7 +2,7 @@
 
 Clock, weather and TikTok follower sign for one 64x64 HUB75 panel, with an optional Bitcoin lottery miner. One sketch builds for two boards: an ESP-32D with a SeenGreat RGB Matrix adapter, or the SeenGreat RGB Matrix HUB75 S3 board (ESP32-S3 with a speaker and two microphones).
 
-Status: firmware 20261223i compiles for both boards but has not yet run on hardware. The relay is hosted at https://signhq.app (TikTok sandbox mode), but a real TikTok login on a sign has not been confirmed yet; it was tested against a simulated TikTok. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
+Status: firmware 20261223j compiles for both boards but has not yet run on hardware. The relay is hosted at https://signhq.app (TikTok sandbox mode), but a real TikTok login on a sign has not been confirmed yet; it was tested against a simulated TikTok. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
 
 ![Screens](docs/SocialSign_screens_20261221c.png)
 
@@ -27,7 +27,7 @@ The app can already find signs on your Wi-Fi, put a new sign on Wi-Fi, change se
 
 ## Build
 
-Open `firmware/SocialSign_20261223i/SocialSign_20261223i.ino` (the folder name must match the sketch name). Arduino ESP32 core 3.3.0. Libraries: ESP32 HUB75 LED MATRIX PANEL DMA Display, Adafruit GFX, ArduinoJson 7. The sketch checks the chip at build time, so the board you pick decides the build:
+Open `firmware/SocialSign_20261223j/SocialSign_20261223j.ino` (the folder name must match the sketch name). Arduino ESP32 core 3.3.0. Libraries: ESP32 HUB75 LED MATRIX PANEL DMA Display, Adafruit GFX, ArduinoJson 7. The sketch checks the chip at build time, so the board you pick decides the build:
 
 | Board | Arduino settings |
 | --- | --- |
@@ -36,7 +36,7 @@ Open `firmware/SocialSign_20261223i/SocialSign_20261223i.ino` (the folder name m
 
 ## Flash
 
-First time, with USB: the `.ino.merged.bin` for your board at address 0x0 (`SocialSign_20261223i.ino.merged.bin` for the ESP-32D, `SocialSign_20261223i_S3.ino.merged.bin` for the S3 board). Later: upload the matching `.ino.bin` on the sign's Update page. Do not mix the two boards' files.
+First time, with USB: the `.ino.merged.bin` for your board at address 0x0 (`SocialSign_20261223j.ino.merged.bin` for the ESP-32D, `SocialSign_20261223j_S3.ino.merged.bin` for the S3 board). Later: upload the matching `.ino.bin` on the sign's Update page. Do not mix the two boards' files.
 
 ## Sound (S3 board only)
 
@@ -107,6 +107,8 @@ It checks SHA-256, a real Bitcoin block header, and a full pool session in which
 
 ## Older builds
 
+`archive/m` is build 20261223i (before the eight direct socials; it added the SignHQ Remote proof to follower requests): its source and bins.
+
 `archive/i` is build 20261223e (before the weather screen, carousel, triple clap, radio, chime quiet hours and chime sound files): its bins and source.
 
 `archive/h` holds builds 20261223c and 20261223d (before the 20261223e side-key order fix, time font, hourly random color, color fades and colon blink): their bins, plus each build's source in its own folder.
@@ -130,3 +132,25 @@ It checks SHA-256, a real Bitcoin block header, and a full pool session in which
 - **Instagram (optional):** follower count and new-message alerts through the same SignHQ relay as TikTok. Needs an Instagram Business or Creator account and a Meta developer app (set `IG_APP_ID` and `IG_APP_SECRET` in the relay's environment). Settings, Instagram: connect with the relay's `/api/ig-connect` page and paste the code. Message alerts show who it is from, never the text. Not tested against the live Instagram service yet.
 - Instagram has its own screen colors, a carousel slot, and clap actions ("show the Instagram follower screen", "show the latest Instagram message alert").
 - **Sounds per event:** TikTok follower, hourly, Instagram follower and Instagram message each get their own built-in sound (10 to choose from) or an SD card file.
+
+## Build 20261223j: eight more socials, read straight from the sign
+
+No relay and none of my keys are involved: the sign asks each service itself, about every 10 minutes, using the user's own account name or their own free developer key.
+
+| Social | What the user enters | Shows |
+|---|---|---|
+| Bluesky | handle | followers |
+| Mastodon | name@server | followers |
+| Reddit | username | followers (karma if there is no public profile) |
+| GitHub | username | followers |
+| Discord | permanent invite link or code | members |
+| Twitch | channel, plus their own app's Client ID and Secret | followers |
+| YouTube | channel ID or @handle, plus their own Google API key (YouTube Data API v3) | subscribers (rounded by YouTube to three significant figures) |
+| Spotify | artist or playlist link, plus their own app's Client ID and Secret | followers |
+
+- Settings, Other socials (and one section each in the SignHQ app). Each has its own screen in its brand color, which flashes with "+N new" when the count goes up, with its own built-in sound (Sound and voice page) or an SD file.
+- The carousel has an "Other socials" entry (bit 64) and double and triple clap can "show the next other-social screen" (action 11); both step through the ones that are on.
+- Client secrets and API keys are stored on the sign only (never in this repo, and never sent anywhere but the service they belong to).
+- Not verified: none of these has run against the live service or on a sign. The reply parsing was tested on a PC against sample replies written from each service's documentation. Twitch is the least certain: its follower-count call may insist on a login with the `moderator:read:followers` permission instead of the app key, in which case the screen shows the reason. Spotify, Reddit and Mastodon servers may also refuse some requests.
+- Also in this build: the sign sends its SignHQ Remote proof with TikTok and Instagram requests, which lifts the relay's hourly limit (from build 20261223i).
+- TikTok and Instagram still go through the relay in this build.
