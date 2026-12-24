@@ -121,6 +121,6 @@ It checks SHA-256, a real Bitcoin block header, and a full pool session in which
 
 - Clips from the SD card and the radio are now leveled automatically toward a steady loudness (quiet recordings were whisper-quiet next to the built-in tones), with an extra boost setting and a soft limiter.
 - Alarm clips start their wake-up ramp at 40% volume instead of 10%.
-- Each alarm can use "The built-in alarm tone" as its sound, besides a chosen or random clip.
+- Each alarm can use one of four built-in tones (classic beeps, rising chime, two-tone siren, melody) as its sound, besides a chosen or random clip.
 - The time servers (NTP) are editable under Wi-Fi and place, and in SignHQ.
 - Not yet tested on hardware.
