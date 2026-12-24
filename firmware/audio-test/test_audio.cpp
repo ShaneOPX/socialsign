@@ -48,7 +48,24 @@ int main() {
   run(5, 0.20f, {}, 0.0f, 20000, &f);                        CHECK(f == 0, "steady noise alone never fires in 20 s");
   run(5, 0.01f, {{3000, 32}, {3400, 32}, {3800, 32}, {4200, 32}}, 0.5f, 7000, &f); CHECK(f == 1, "four fast claps fire once, not twice (cool-down)");
   run(10, 0.01f, {{3000, 32}, {3400, 32}}, 0.12f, 6000, &f); CHECK(f == 1, "high sensitivity hears a soft double clap");
-  run(1, 0.01f, {{3000, 32}, {3400, 32}}, 0.12f, 6000, &f);  CHECK(f == 0, "low sensitivity ignores a soft double clap");
+  run(1, 0.01f, {{3000, 32}, {3400, 32}}, 0.05f, 6000, &f);  CHECK(f == 0, "low sensitivity ignores a soft double clap");
+
+
+  // 3b. double and triple claps together (triple on: a double clap is reported once no third clap follows)
+  auto run3 = [&](std::vector<std::pair<int,int>> bursts, int totalMs, int *twos, int *threes) {
+    Clap c; uint32_t ms = 0; *twos = 0; *threes = 0;
+    for (int blk = 0; blk < totalMs / 16; blk++) {
+      ms = blk * 16; float pk = fabsf(rnd()) * 0.01f;
+      for (auto &b : bursts) if ((int)ms >= b.first && (int)ms < b.first + b.second) pk = 0.5f * (0.7f + 0.3f * fabsf(rnd()));
+      int r = c.feed3(pk, ms, 5, true); if (r == 2) (*twos)++; else if (r == 3) (*threes)++;
+    }
+  };
+  int t2, t3;
+  run3({{3000, 32}, {3400, 32}, {3800, 32}}, 7000, &t2, &t3); CHECK(t3 == 1 && t2 == 0, "three claps give one triple and no double");
+  run3({{3000, 32}, {3400, 32}}, 7000, &t2, &t3);             CHECK(t2 == 1 && t3 == 0, "two claps give one double, after a short wait");
+  run3({{3000, 32}}, 7000, &t2, &t3);                         CHECK(t2 == 0 && t3 == 0, "one clap gives nothing");
+  run3({{3000, 32}, {3400, 32}, {4600, 32}}, 8000, &t2, &t3); CHECK(t2 == 1 && t3 == 0, "a third clap that comes too late is not part of the group");
+  run3({{3000, 32}, {3400, 32}, {3800, 32}, {4200, 32}}, 8000, &t2, &t3); CHECK(t3 == 1 && t2 == 0, "four fast claps give one triple (cool-down)");
 
   // 4. chime player
   { Player p; p.start(CH_FOLLOW, 4); std::vector<int16_t> out; int16_t blk[512]; int blocks = 0;

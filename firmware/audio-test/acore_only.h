@@ -37,36 +37,57 @@ inline void level(const int16_t *x, int n, float &rms, float &peak) {
   rms = (float)(sqrt(sq / n) / 32768.0); peak = pk / 32768.0f;
 }
 
-// Double-clap detector. Feed it the peak of every block (16 ms). A clap is a short burst well above the
-// background; speech, music and a loud room are too long or move the background up, so they do not count.
+// Double-clap detector. Feed it the peak of every block (16 ms). A clap is a sharp onset (the level jumps by several times
+// from one block to the next) well above the room's background that dies away again within about 300 ms. Speech and music
+// rise slowly or keep going, so they do not count. The threshold follows the room (no fixed loudness floor that a clap across
+// the room would not reach), and the detector counts what it hears so the app can show a live meter.
 struct Clap {
-  float base = 0.01f;
-  bool loud = false; uint32_t loudAt = 0, startAt = 0; bool started = false;
-  int hits = 0; uint32_t firstAt = 0, coolUntil = 0;
-  bool feed(float peak, uint32_t ms, int sens) {      // sens 1 (needs a big bang) .. 10 (very sensitive); true on a double clap
+  float base = 0.01f, thr = 0.05f, prev = 0, maxPk = 0;
+  bool inClap = false, armed = false; uint32_t clapAt = 0, startAt = 0; bool started = false;
+  int hits = 0; uint32_t lastAt = 0, coolUntil = 0;
+  volatile uint32_t singles = 0, doubles = 0, triples = 0;
+  // sens 1 (needs a big bang) .. 10 (very sensitive). Returns 0, 2 (a double clap) or 3 (a triple clap, only when triple is true).
+  // With triple on, a double clap is reported 0.7 seconds after the second clap, in case a third follows.
+  int feed3(float peak, uint32_t ms, int sens, bool triple) {
     if (sens < 1) sens = 1;
     if (sens > 10) sens = 10;
     if (!started) { started = true; startAt = ms; }
     bool warm = ms - startAt < 1500;                    // learn the room first
-    float ratio = 8.5f - 0.6f * (sens - 1);
-    float floorPk = 0.20f - 0.018f * (sens - 1);
-    float thr = base * ratio; if (thr < floorPk) thr = floorPk;
-    bool now = !warm && peak > thr;
-    float rate = warm ? 0.1f : (now ? 0.002f : (peak > base ? 0.01f : 0.03f));
+    float ratio = 6.0f - 0.4f * (sens - 1);             // how far above the background a clap must reach
+    float floorPk = 0.06f - 0.005f * (sens - 1);        // never trigger on near-silence
+    thr = base * ratio; if (thr < floorPk) thr = floorPk;
+    bool above = !warm && peak > thr;
+    float rate = warm ? 0.1f : (above ? 0.0015f : (peak > base ? 0.01f : 0.03f));
     base += (peak - base) * rate;
     if (base < 0.002f) base = 0.002f;
-    bool fired = false;
-    if (now && !loud) { loud = true; loudAt = ms; }
-    else if (!now && loud) {
-      loud = false;
-      if (ms - loudAt <= 160) {                            // short: a clap
-        if (hits == 1 && loudAt - firstAt >= 150 && loudAt - firstAt <= 900) { hits = 0; if ((int32_t)(ms - coolUntil) >= 0) { fired = true; coolUntil = ms + 2000; } }
-        else { hits = 1; firstAt = loudAt; }
-      } else hits = 0;                                     // long: not a clap
+    bool sharp = above && prev < peak * 0.45f;           // a sudden jump, not a slow rise
+    prev = peak;
+    int fired = 0;
+    uint32_t gap = triple ? 700 : 1000;                  // the longest wait between two claps of one group
+    if (!inClap) {
+      if (peak < thr * 0.5f) armed = true;               // wait for quiet before the next clap counts
+      if (sharp && armed) { inClap = true; armed = false; clapAt = ms; maxPk = peak; }
+    } else {
+      if (peak > maxPk) maxPk = peak;
+      if (peak < thr * 0.5f) {                            // it died away: a short sound, so a clap
+        inClap = false; armed = true;
+        if (ms - clapAt <= 320) {
+          singles = singles + 1;
+          if (hits >= 1 && clapAt - lastAt >= 120 && clapAt - lastAt <= gap) hits++; else hits = 1;
+          lastAt = clapAt;
+          bool cool = (int32_t)(ms - coolUntil) >= 0;
+          if (hits >= 3 && triple) { hits = 0; if (cool) { fired = 3; triples = triples + 1; coolUntil = ms + 2000; } }
+          else if (hits == 2 && !triple) { hits = 0; if (cool) { fired = 2; doubles = doubles + 1; coolUntil = ms + 2000; } }
+        } else hits = 0;
+      } else if (ms - clapAt > 320) { inClap = false; hits = 0; }   // it kept going: speech, music or a bang in a loud room
     }
-    if (hits == 1 && ms - firstAt > 900) hits = 0;
+    if (!inClap && hits == 2 && triple && ms - lastAt > gap) {      // two claps and no third: a double clap
+      hits = 0; if ((int32_t)(ms - coolUntil) >= 0) { fired = 2; doubles = doubles + 1; coolUntil = ms + 2000; }
+    }
+    if (hits == 1 && ms - lastAt > gap) hits = 0;
     return fired;
   }
+  bool feed(float peak, uint32_t ms, int sens) { return feed3(peak, ms, sens, false) == 2; }
 };
 
 struct Note { uint16_t hz, ms; };

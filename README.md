@@ -2,7 +2,7 @@
 
 Clock, weather and TikTok follower sign for one 64x64 HUB75 panel, with an optional Bitcoin lottery miner. One sketch builds for two boards: an ESP-32D with a SeenGreat RGB Matrix adapter, or the SeenGreat RGB Matrix HUB75 S3 board (ESP32-S3 with a speaker and two microphones).
 
-Status: firmware 20261223e compiles for both boards but has not yet run on hardware. The relay is hosted at https://signhq.app (TikTok sandbox mode), but a real TikTok login on a sign has not been confirmed yet; it was tested against a simulated TikTok. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
+Status: firmware 20261223f compiles for both boards but has not yet run on hardware. The relay is hosted at https://signhq.app (TikTok sandbox mode), but a real TikTok login on a sign has not been confirmed yet; it was tested against a simulated TikTok. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
 
 ![Screens](docs/SocialSign_screens_20261221c.png)
 
@@ -12,9 +12,11 @@ Status: firmware 20261223e compiles for both boards but has not yet run on hardw
 
 ![New screens: splash, AM/PM, mining row, volume, analog clock](docs/SocialSign_screens_20261223a.png)
 
+![Weather screens and radio screen (a Python drawing of the same layouts, not a photo of the panel)](docs/SocialSign_screens_20261223f.png)
+
 | Folder | What is in it |
 | --- | --- |
-| `firmware/` | Arduino sketch, compiled binaries (a regular and an `_S3` set for each release) and the PC tests for the miner and sound code |
+| `firmware/` | Arduino sketch, compiled binaries (a regular and an `_S3` set for each release) and the PC tests for the miner, sound, clip and radio-stream code |
 | `relay/` | Vercel functions that hold the TikTok app secret and return the follower count |
 | `docs/` | Screen previews |
 
@@ -25,7 +27,7 @@ The app can already find signs on your Wi-Fi, put a new sign on Wi-Fi, change se
 
 ## Build
 
-Open `firmware/SocialSign_20261223e/SocialSign_20261223e.ino` (the folder name must match the sketch name). Arduino ESP32 core 3.3.0. Libraries: ESP32 HUB75 LED MATRIX PANEL DMA Display, Adafruit GFX, ArduinoJson 7. The sketch checks the chip at build time, so the board you pick decides the build:
+Open `firmware/SocialSign_20261223f/SocialSign_20261223f.ino` (the folder name must match the sketch name). Arduino ESP32 core 3.3.0. Libraries: ESP32 HUB75 LED MATRIX PANEL DMA Display, Adafruit GFX, ArduinoJson 7. The sketch checks the chip at build time, so the board you pick decides the build:
 
 | Board | Arduino settings |
 | --- | --- |
@@ -34,14 +36,14 @@ Open `firmware/SocialSign_20261223e/SocialSign_20261223e.ino` (the folder name m
 
 ## Flash
 
-First time, with USB: the `.ino.merged.bin` for your board at address 0x0 (`SocialSign_20261223e.ino.merged.bin` for the ESP-32D, `SocialSign_20261223e_S3.ino.merged.bin` for the S3 board). Later: upload the matching `.ino.bin` on the sign's Update page. Do not mix the two boards' files.
+First time, with USB: the `.ino.merged.bin` for your board at address 0x0 (`SocialSign_20261223f.ino.merged.bin` for the ESP-32D, `SocialSign_20261223f_S3.ino.merged.bin` for the S3 board). Later: upload the matching `.ino.bin` on the sign's Update page. Do not mix the two boards' files.
 
 ## Sound (S3 board only)
 
 The S3 build drives the board's ES8311 speaker codec and ES7210 microphone ADC over one shared I2S bus (16 kHz, 16-bit). Pins from the [SeenGreat wiki](https://seengreat.com/wiki/214/rgb-matrix-hub75-s3): I2C SDA 1 / SCL 2; I2S MCLK 38, BCLK 48, LRCK 21, speaker data 14, microphone data 47; speaker amplifier enable 3; panel R1 5, G1 4, B1 6, R2 15, G2 7, B2 17, A 8, B 18, C 10, D 9, E 16, CLK 12, LAT 11, OE 13.
 
-- A rising chime when a follower arrives, an optional chime on the hour, a volume setting (the ES8311 volume register on a log curve), and quiet hours that follow the night-dimming hours.
-- A sound screen (15-band spectrum) that a double clap can show, or that appears when the room gets loud. A double clap can instead show the follower screen.
+- A rising chime when a follower arrives, an optional chime on the hour, a volume setting (the ES8311 volume register on a log curve), and chime quiet hours (see below).
+- A sound screen (15-band spectrum) that a double clap can show, or that appears when the room gets loud. A double or triple clap can be set to other screens or actions.
 - Status page: codec detection, a test chime button, and a live microphone level to tune the clap and loudness settings.
 - If the speaker is silent, Settings has a swap for the speaker and microphone data pins, in case the wiki's pin names are the other way round.
 - Limits: the clap detector is tuned on synthetic sound only. `firmware/audio-test/speech_test.cpp` shows that fast, loud, syllable-like noise can false-trigger it at sensitivity 7 or higher, so the default is 4.
@@ -93,7 +95,19 @@ Test the core on a PC (needs g++, Python 3 and the ArduinoJson source folder):
 
 It checks SHA-256, a real Bitcoin block header, and a full pool session in which every share the sign finds is re-validated by independent Python.
 
+## Weather screen, carousel, claps and radio (build 20261223f)
+
+- **Weather screen.** Current conditions with an icon, feels like, humidity, wind speed and direction, rain chance, UV index, sunrise and sunset, plus a 2 or 3 day forecast. Settings, Weather screen: choose two screens (now, then the forecast), one crowded screen, or forecast only; choose which details show; show it every N minutes, by a double or triple clap, by voice ("Computer, weather", S3 board) or inside the analog clock's center. Everything is optional.
+- **Screen carousel.** Settings, Screen carousel: pick which screens are in it (weather, TikTok followers, miner, sound, radio). Every N minutes the sign runs through them once, and a clap set to "go to the next screen" steps through them by hand.
+- **Double and triple clap** (S3 board) each get their own action: follower, sound, mining, weather or radio screen, next carousel screen, start or stop the radio, or next radio station. With a triple clap set, a double clap is reported about 0.7 seconds after the second clap, in case a third follows.
+- **Chimes.** The quiet hours for chimes are now their own start and end hour (they start out equal to the night-dimming hours), and the follower and hourly chimes can each play a WAV or MP3 file from the SD card instead of the built-in chime.
+- **Internet radio** (S3 board). Settings, Radio: up to five stations, each a name and the address of an MP3 stream (http:// or https://; the HTTPS certificate is not checked). Station 1 starts out as SomaFM Groove Salad. Stations that only broadcast AAC will not play. The radio stops for alarms and starts again afterwards. Play, stop and next-station buttons are on the Radio settings page; the SignHQ app can switch "Playing now" and the station. The stream is decoded to 16 kHz mono, so it sounds like a small speaker, not a stereo. `firmware/radio-test` is a PC test of the stream reader.
+- Not verified on the board: all of the above. The weather screens and radio screen are drawn in the preview image by a Python copy of the draw code, not by the firmware. The radio has not been run against a real stream, and TLS memory use on the S3 board is untested.
+- The earlier build e's full-install file for the S3 board did not contain the voice model; this one does.
+
 ## Older builds
+
+`archive/i` is build 20261223e (before the weather screen, carousel, triple clap, radio, chime quiet hours and chime sound files): its bins and source.
 
 `archive/h` holds builds 20261223c and 20261223d (before the 20261223e side-key order fix, time font, hourly random color, color fades and colon blink): their bins, plus each build's source in its own folder.
 
