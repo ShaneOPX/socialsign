@@ -155,3 +155,15 @@ Not verified on hardware or against the live services. Date-time parsing was tes
 - **Plainer errors:** for example "the code was already used or has expired", "the client key or secret does not match your TikTok app", "the redirect URL does not match", and an Instagram token that has expired or lacks a permission.
 - **Help in the SignHQ app:** the sign's settings description now carries a short hint and a help-page link for each key field. The app shows them under the field.
 - Not run on hardware; both boards compile.
+
+## Build 20261224a (branch s3-tailscale): Tailscale on the S3 board
+
+Work in progress on the `s3-tailscale` branch, not a release. The S3 board can join your own Tailscale network, so the sign's settings page and the SignHQ app reach it from anywhere, not only on your home Wi-Fi.
+
+- New settings page **Tailscale** (S3 board only): turn it on, give the sign a name, paste an auth key. Make the key at login.tailscale.com, Settings, Keys. The key is needed once; the sign then keeps its own keys. The page shows the state, the sign's tailnet address and, if no key was given, the link to approve the sign.
+- The key is stored on the sign, is not shown again, and the SignHQ app cannot set it remotely (it can only be set on the home network).
+- The client is MicroLink (MIT) with wireguard-lwip (BSD-3-Clause), vendored under `firmware/SocialSign_20261224a/src/microlink` with their licenses. MicroLink is not made by Tailscale Inc. and is not endorsed by it.
+- The ESP32-D build is unchanged (the Tailscale code compiles to nothing there).
+- Sizes: S3 2,004,323 bytes (63% of the app slot), D 1,482,119 bytes (75%).
+
+Honest status: both boards compile. Nothing has run on a sign or on a tailnet yet. Open questions to check on hardware: that the sign's web server answers on the tailnet address, how much free memory is left while it runs next to the mic, radio and miner, and that the first registration with an auth key works.
