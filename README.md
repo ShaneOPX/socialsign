@@ -2,7 +2,7 @@
 
 Clock, weather and TikTok follower sign for one 64x64 HUB75 panel, with an optional Bitcoin lottery miner. One sketch builds for two boards: an ESP-32D with a SeenGreat RGB Matrix adapter, or the SeenGreat RGB Matrix HUB75 S3 board (ESP32-S3 with a speaker and two microphones).
 
-Status: firmware 20261223j compiles for both boards but has not yet run on hardware. The relay is hosted at https://signhq.app (TikTok sandbox mode), but a real TikTok login on a sign has not been confirmed yet; it was tested against a simulated TikTok. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
+Status: firmware 20261223k compiles for both boards but has not yet run on hardware. TikTok and Instagram are read straight from the sign with the user's own developer app or token; neither has been tried against the live service from a sign yet. The miner core is tested on a PC against a simulated pool, and the sound code (chimes, clap detector, spectrum) on a PC with synthetic audio; neither has run on a real chip. The speaker and microphone chip setup was compared register by register with Espressif's reference drivers on a fake I2C bus, but not on the board.
 
 ![Screens](docs/SocialSign_screens_20261221c.png)
 
@@ -17,17 +17,16 @@ Status: firmware 20261223j compiles for both boards but has not yet run on hardw
 | Folder | What is in it |
 | --- | --- |
 | `firmware/` | Arduino sketch, compiled binaries (a regular and an `_S3` set for each release) and the PC tests for the miner, sound, clip and radio-stream code |
-| `relay/` | Vercel functions that hold the TikTok app secret and return the follower count |
 | `docs/` | Screen previews |
 
-## SignHQ app and relay
-[SignHQ](https://apps.apple.com/us/app/signhq/id6850167449) is a free iPhone app for managing open source LED signs, and [signhq.app](https://signhq.app) hosts this sign's TikTok relay. On the sign's Settings page, set the Relay address to `https://signhq.app` so it calls `/api/connect` and `/api/followers` there.
+## SignHQ app
+[SignHQ](https://apps.apple.com/us/app/signhq/id6850167449) is a free iPhone app for managing open source LED signs. Its optional SignHQ Remote subscription uses signhq.app only as an encrypted mailbox for settings changes made away from home; follower counts never go through it.
 
 The app can already find signs on your Wi-Fi, put a new sign on Wi-Fi, change settings and update firmware for [FlyoverWall](https://github.com/ShaneOPX/flyover-wall). Support for SocialSign settings in the app is planned and is not available yet. Until then, change this sign's settings in its web page.
 
 ## Build
 
-Open `firmware/SocialSign_20261223j/SocialSign_20261223j.ino` (the folder name must match the sketch name). Arduino ESP32 core 3.3.0. Libraries: ESP32 HUB75 LED MATRIX PANEL DMA Display, Adafruit GFX, ArduinoJson 7. The sketch checks the chip at build time, so the board you pick decides the build:
+Open `firmware/SocialSign_20261223k/SocialSign_20261223k.ino` (the folder name must match the sketch name). Arduino ESP32 core 3.3.0. Libraries: ESP32 HUB75 LED MATRIX PANEL DMA Display, Adafruit GFX, ArduinoJson 7. The sketch checks the chip at build time, so the board you pick decides the build:
 
 | Board | Arduino settings |
 | --- | --- |
@@ -36,7 +35,7 @@ Open `firmware/SocialSign_20261223j/SocialSign_20261223j.ino` (the folder name m
 
 ## Flash
 
-First time, with USB: the `.ino.merged.bin` for your board at address 0x0 (`SocialSign_20261223j.ino.merged.bin` for the ESP-32D, `SocialSign_20261223j_S3.ino.merged.bin` for the S3 board). Later: upload the matching `.ino.bin` on the sign's Update page. Do not mix the two boards' files.
+First time, with USB: the `.ino.merged.bin` for your board at address 0x0 (`SocialSign_20261223k.ino.merged.bin` for the ESP-32D, `SocialSign_20261223k_S3.ino.merged.bin` for the S3 board). Later: upload the matching `.ino.bin` on the sign's Update page. Do not mix the two boards' files.
 
 ## Sound (S3 board only)
 
@@ -70,10 +69,6 @@ The register sequences are a reduced port of the ES8311 and ES7210 drivers in [a
 
     cd firmware/audio-test && ./sync_core.sh
     g++ -O2 -std=c++17 -o test_audio test_audio.cpp && ./test_audio
-
-## Relay test
-
-    cd relay && node test.js
 
 Copyright (c) 2026 Shane Curd, shaneonthemoon.com. GPL-3.0-or-later.
 
@@ -129,11 +124,11 @@ It checks SHA-256, a real Bitcoin block header, and a full pool session in which
 
 ## Build 20261223i: Instagram and per-event sounds
 
-- **Instagram (optional):** follower count and new-message alerts through the same SignHQ relay as TikTok. Needs an Instagram Business or Creator account and a Meta developer app (set `IG_APP_ID` and `IG_APP_SECRET` in the relay's environment). Settings, Instagram: connect with the relay's `/api/ig-connect` page and paste the code. Message alerts show who it is from, never the text. Not tested against the live Instagram service yet.
+- **Instagram (optional):** follower count and new-message alerts. Since build 20261223k the sign asks Instagram directly with a token from your own Meta app (see below). Message alerts show who it is from, never the text. Not tested against the live Instagram service yet.
 - Instagram has its own screen colors, a carousel slot, and clap actions ("show the Instagram follower screen", "show the latest Instagram message alert").
 - **Sounds per event:** TikTok follower, hourly, Instagram follower and Instagram message each get their own built-in sound (10 to choose from) or an SD card file.
 
-## Build 20261223j: eight more socials, read straight from the sign
+## Build 20261223k: eight more socials, read straight from the sign
 
 No relay and none of my keys are involved: the sign asks each service itself, about every 10 minutes, using the user's own account name or their own free developer key.
 
@@ -152,5 +147,17 @@ No relay and none of my keys are involved: the sign asks each service itself, ab
 - The carousel has an "Other socials" entry (bit 64) and double and triple clap can "show the next other-social screen" (action 11); both step through the ones that are on.
 - Client secrets and API keys are stored on the sign only (never in this repo, and never sent anywhere but the service they belong to).
 - Not verified: none of these has run against the live service or on a sign. The reply parsing was tested on a PC against sample replies written from each service's documentation. Twitch is the least certain: its follower-count call may insist on a login with the `moderator:read:followers` permission instead of the app key, in which case the screen shows the reason. Spotify, Reddit and Mastodon servers may also refuse some requests.
-- Also in this build: the sign sends its SignHQ Remote proof with TikTok and Instagram requests, which lifts the relay's hourly limit (from build 20261223i).
-- TikTok and Instagram still go through the relay in this build.
+- The SignHQ Remote proof is no longer sent with follower requests (nothing is asked of signhq.app for them).
+
+## Build 20261223k: TikTok and Instagram straight from the sign
+
+The relay is gone. The sign now asks TikTok and Instagram itself, with your own developer app, and nothing goes through signhq.app or any other server. Anything stored for the old relay (the Relay address and the sealed connect codes) is cleared on the first start; set up TikTok and Instagram again as below.
+
+**TikTok** (your own app at developers.tiktok.com with Login Kit and the `user.info.basic` and `user.info.stats` scopes):
+1. Settings, TikTok followers: save your app's Client key, Client secret and the Redirect URL registered in your app.
+2. Follow the "Get a TikTok code" link, approve, then copy the address of the page it lands on (it may show an error; that is fine) and paste it into "Code or address" within 10 minutes. The sign pulls the code out of the address, trades it for tokens and renews them itself from then on.
+3. The client secret and the tokens stay on the sign. They are not included in settings exports or SignHQ Remote messages.
+
+**Instagram** (Business or Creator account, your own Meta app with Instagram API setup and Instagram login): add your account to the app's roles, use Generate token in the app's API setup, and paste the token under Settings, Instagram. The sign renews it weekly. If it ever expires, the status line says so and you paste a new one.
+
+Not verified on hardware or against the live services. Date-time parsing was tested on a PC; the request and reply handling follows each service's documentation.
