@@ -124,11 +124,11 @@ It checks SHA-256, a real Bitcoin block header, and a full pool session in which
 
 ## Build 20261223i: Instagram and per-event sounds
 
-- **Instagram (optional):** follower count and new-message alerts. Since build 20261223l the sign asks Instagram directly with a token from your own Meta app (see below). Message alerts show who it is from, never the text. Not tested against the live Instagram service yet.
+- **Instagram (optional):** follower count and new-message alerts. Since build 20261223k the sign asks Instagram directly with a token from your own Meta app (see below). Message alerts show who it is from, never the text. Not tested against the live Instagram service yet.
 - Instagram has its own screen colors, a carousel slot, and clap actions ("show the Instagram follower screen", "show the latest Instagram message alert").
 - **Sounds per event:** TikTok follower, hourly, Instagram follower and Instagram message each get their own built-in sound (10 to choose from) or an SD card file.
 
-## Build 20261223l: eight more socials, read straight from the sign
+## Build 20261223j: eight more socials, read straight from the sign
 
 No relay and none of my keys are involved: the sign asks each service itself, about every 10 minutes, using the user's own account name or their own free developer key.
 
