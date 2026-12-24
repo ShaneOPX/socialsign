@@ -100,20 +100,6 @@ It checks SHA-256, a real Bitcoin block header, and a full pool session in which
 - Not verified on the board: all of the above. The weather screens and radio screen are drawn in the preview image by a Python copy of the draw code, not by the firmware. The radio has not been run against a real stream, and TLS memory use on the S3 board is untested.
 - The earlier build e's full-install file for the S3 board did not contain the voice model; this one does.
 
-## Older builds
-
-`archive/m` is build 20261223i (before the eight direct socials; it added the SignHQ Remote proof to follower requests): its source and bins.
-
-`archive/i` is build 20261223e (before the weather screen, carousel, triple clap, radio, chime quiet hours and chime sound files): its bins and source.
-
-`archive/h` holds builds 20261223c and 20261223d (before the 20261223e side-key order fix, time font, hourly random color, color fades and colon blink): their bins, plus each build's source in its own folder.
-
-`archive/g` is build 20261223b (before SignHQ Remote, the silence-all-alarms switch and the alarm stop and snooze commands).
-
-`archive/f` is build 20261223a (before the AM/PM, Bitcoin and TikTok colors, the TikTok on/off switch and the sectioned Settings pages).
-
-`archive/a` and `archive/b` are the earlier builds with iPhone message alerts, since removed. `archive/c` is the build before the miner was added. `archive/d` is the build before the S3 board and sound were added. `tools/` holds the script that generated the screen previews; their file paths point at the original workspace.
-
 ## Build 20261223g changes
 
 - Clips from the SD card and the radio are now leveled automatically toward a steady loudness (quiet recordings were whisper-quiet next to the built-in tones), with an extra boost setting and a soft limiter.
