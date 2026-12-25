@@ -192,3 +192,12 @@ Found from a sign's log: it restarted itself about every 35 seconds ("restart fr
 - **Every restart is logged with its reason** (settings saved on the sign's page, app message, Restart button, firmware update, settings import, lookup task stuck, low memory).
 - **Every app message is logged** (its number, and whether it carried settings, text, an action or a restart).
 - Everything from 20261225a, b and c is included.
+
+## Build 20261225e: the hang fix (SignHQ app link poll)
+
+Found from a sign's log: about a minute after every start the lookup task hung for minutes (the display itself kept running). Not yet run on a sign.
+
+- **Cause.** The first poll of the SignHQ app link returns a message with a length and works. Every later poll returns "204 no content" with no length, and the HTTP library then reads until the server closes the connection, with no time limit. That can take minutes. In builds before 20261225b it froze the whole display for that time.
+- **Fix.** The body is read only for a 200. The app-link requests use HTTP/1.0 without connection reuse, and secure connections give up on a stalled handshake after 10 seconds (also for the social lookups).
+- **Log.** When the lookup task has been busy for more than 20 seconds, the minute line in the log says what it is doing ("SignHQ app link", "weather", and so on). If it is stuck for 2 minutes the sign restarts and logs where.
+- Everything from 20261225a to d is included.
