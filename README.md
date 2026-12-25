@@ -164,3 +164,12 @@ For a sign that freezes after a few minutes. Not yet run on a sign, so this is a
 - **Watchdog.** If the main loop does not report in for 60 seconds the sign restarts itself and logs it. If memory stays very low for 3 minutes it restarts to recover.
 - **Settings backup.** The home page now links **Download a settings backup**.
 - A slow online lookup blocks the clock while it runs (the lookups run on the same loop as the display). If the log shows lookups taking many seconds, that is the cause of a clock that freezes and then unfreezes.
+
+## Build 20261225b: lookups in their own task (the clock no longer stops)
+
+Includes everything in 20261225a (log, reset reason, watchdog). Not yet run on a sign.
+
+- Weather, TikTok, Instagram, the social feeds and the SignHQ app link now run in a background task on the other core. The display loop no longer waits while the sign talks to the internet, so a slow or failing lookup can't freeze the clock.
+- One shared lock keeps the display and the lookups from using the same data at once. The lookup task lets go of it while it waits on the network.
+- The log's minute line now ends with `net <seconds>`: how long since the lookup task last checked in. If it is stuck for 4 minutes the sign restarts and logs it.
+- No settings, web pages or SignHQ app messages changed. The only additions are the log pages and links from 20261225a.
