@@ -173,3 +173,13 @@ Includes everything in 20261225a (log, reset reason, watchdog). Not yet run on a
 - One shared lock keeps the display and the lookups from using the same data at once. The lookup task lets go of it while it waits on the network.
 - The log's minute line now ends with `net <seconds>`: how long since the lookup task last checked in. If it is stuck for 4 minutes the sign restarts and logs it.
 - No settings, web pages or SignHQ app messages changed. The only additions are the log pages and links from 20261225a.
+
+## Build 20261225c: three saved Wi-Fi networks
+
+Includes everything in 20261225a and 20261225b. Not yet run on a sign.
+
+- **Settings, Network** now has two optional backup networks (name and password) next to the main one. Leave a password blank to keep the saved one; clear the name to remove a network.
+- **At start-up** the sign scans, joins the strongest saved network it can see, and tries the others in turn (15 seconds each). A saved network that did not show up in the scan (hidden, say) is still tried last.
+- **While running**, if the Wi-Fi is gone for 90 seconds it tries the next saved network. With only one saved network nothing changes.
+- The log records which saved network joined, or that none answered.
+- The two backup networks are set on the sign's own pages only, not from the SignHQ app, and are not in the settings backup file, so passwords stay on the sign.
