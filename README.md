@@ -183,3 +183,12 @@ Includes everything in 20261225a and 20261225b. Not yet run on a sign.
 - **While running**, if the Wi-Fi is gone for 90 seconds it tries the next saved network. With only one saved network nothing changes.
 - The log records which saved network joined, or that none answered.
 - The two backup networks are set on the sign's own pages only, not from the SignHQ app, and are not in the settings backup file, so passwords stay on the sign.
+
+## Build 20261225d: restart-loop fix, every restart logged
+
+Found from a sign's log: it restarted itself about every 35 seconds ("restart from the sign (software)"). Not yet run on a sign.
+
+- **Restart only on a real change.** A settings message (from the SignHQ app or a settings file) used to restart the sign whenever it contained a setting that needs a restart (time zone, microphone mode, time servers), even if the value was the same. If the app resends those, the sign restarted over and over. Now it restarts only when such a value actually changed.
+- **Every restart is logged with its reason** (settings saved on the sign's page, app message, Restart button, firmware update, settings import, lookup task stuck, low memory).
+- **Every app message is logged** (its number, and whether it carried settings, text, an action or a restart).
+- Everything from 20261225a, b and c is included.
