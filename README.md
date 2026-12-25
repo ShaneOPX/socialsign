@@ -155,3 +155,12 @@ Not verified on hardware or against the live services. Date-time parsing was tes
 - **Plainer errors:** for example "the code was already used or has expired", "the client key or secret does not match your TikTok app", "the redirect URL does not match", and an Instagram token that has expired or lacks a permission.
 - **Help in the SignHQ app:** the sign's settings description now carries a short hint and a help-page link for each key field. The app shows them under the field.
 - Not run on hardware; both boards compile.
+
+## Build 20261225a: a log the sign keeps, and a stuck-sign watchdog
+
+For a sign that freezes after a few minutes. Not yet run on a sign, so this is a diagnostic build, not a confirmed fix.
+
+- **Log.** The sign keeps about 3 KB of its own log in memory that survives a restart (not a power cut). Open `http://<sign address>/log` or use **Download the log** on the home page. It records why it last restarted (watchdog, crash, brownout, power on), a line a minute (uptime, free memory, biggest free block, Wi-Fi up or down, signal strength, loops), each Wi-Fi drop with its reason, and how many milliseconds each online lookup took (weather, TikTok, Instagram, social feeds, the SignHQ app link).
+- **Watchdog.** If the main loop does not report in for 60 seconds the sign restarts itself and logs it. If memory stays very low for 3 minutes it restarts to recover.
+- **Settings backup.** The home page now links **Download a settings backup**.
+- A slow online lookup blocks the clock while it runs (the lookups run on the same loop as the display). If the log shows lookups taking many seconds, that is the cause of a clock that freezes and then unfreezes.
