@@ -209,3 +209,11 @@ Compiles for both boards. Not yet run on a sign.
 - **Add sound files from the web page.** On the status page, "Add or remove sound files on the SD card" opens a page that shows the card's free space, lists the WAV and MP3 files, and has an upload form (several files at once) and a Delete button per file. New files go in the card's `/alarms` folder (or the card's root if that is where your files already are). File names are cleaned to letters, digits, spaces and `. _ -`, only `.wav` and `.mp3` are accepted, and a file with the same name is replaced. If the card fills up, the partly written file is removed. The page needs the sign's admin password like the rest of the portal.
 - **Pick the sound to test.** The test button is now a list plus Play and Stop: the ten built-in sounds, the four alarm tones, and every file on the SD card. The chosen sound plays at the current volume. A card file plays for at most the "longest chime" setting.
 - Everything from 20261225a to e is included.
+
+## Build 20261225g: fix a crash when two sounds start at once (S3 board)
+
+Compiles for both boards. Not yet run on a sign.
+
+- **Cause.** Starting a sound file while another was still playing (for example pressing "Test the alarm" during a sound test) started a second playback task on the same audio buffer. Seen as a restart ("crash") about a minute after boot, in a log, while a sound test and an alarm test ran at the same time.
+- **Fix.** A new sound file now stops the one that is playing first. If the old one will not stop, the new one is not started and the log says so.
+- Everything from 20261225a to f is included.
