@@ -201,3 +201,11 @@ Found from a sign's log: about a minute after every start the lookup task hung f
 - **Fix.** The body is read only for a 200. The app-link requests use HTTP/1.0 without connection reuse, and secure connections give up on a stalled handshake after 10 seconds (also for the social lookups).
 - **Log.** When the lookup task has been busy for more than 20 seconds, the minute line in the log says what it is doing ("SignHQ app link", "weather", and so on). If it is stuck for 2 minutes the sign restarts and logs where.
 - Everything from 20261225a to d is included.
+
+## Build 20261225f: SD sound uploader and sound picker (S3 board)
+
+Compiles for both boards. Not yet run on a sign.
+
+- **Add sound files from the web page.** On the status page, "Add or remove sound files on the SD card" opens a page that shows the card's free space, lists the WAV and MP3 files, and has an upload form (several files at once) and a Delete button per file. New files go in the card's `/alarms` folder (or the card's root if that is where your files already are). File names are cleaned to letters, digits, spaces and `. _ -`, only `.wav` and `.mp3` are accepted, and a file with the same name is replaced. If the card fills up, the partly written file is removed. The page needs the sign's admin password like the rest of the portal.
+- **Pick the sound to test.** The test button is now a list plus Play and Stop: the ten built-in sounds, the four alarm tones, and every file on the SD card. The chosen sound plays at the current volume. A card file plays for at most the "longest chime" setting.
+- Everything from 20261225a to e is included.
